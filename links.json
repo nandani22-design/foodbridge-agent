@@ -1,0 +1,1 @@
+{"exports":[{"aliases":["food_bridge_agent","food_bridge"],"front_man":"food_bridge","manifest":"./agent-manifest.json","network":"food_bridge_agent","network_definition":"./foodbridge-network.json","url":"food_bridge_agent"}],"imports":[],"protocol":"nsdeploy-link/v1"}

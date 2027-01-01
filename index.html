@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodBridge Agent — rescue surplus food, anywhere</title>
+<meta name="description" content="An open agentic website: describe surplus food, agents check safety, match a food bank or community fridge, and plan pickup before it spoils.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">Open agentic website · works in any country</p>
+  <h1>FoodBridge Agent</h1>
+  <p class="tagline">The world wastes about a fifth of the food available to consumers.
+  Describe your surplus food — a team of agents checks safety, finds a receiver,
+  and plans the pickup before it spoils.</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="ask-h">
+    <h2 id="ask-h">Rescue surplus food</h2>
+    <label for="query">What food is left over, where, and when was it cooked?</label>
+    <textarea id="query" rows="3">Restaurant in London has 40 servings of pasta cooked 2 hours ago, pickup by 9 pm</textarea>
+    <div class="chips" id="chips"></div>
+    <div class="overrides">
+      <label>Servings <input id="ov-servings" type="number" min="1" placeholder="auto"></label>
+      <label>City <input id="ov-city" type="text" placeholder="auto"></label>
+      <label>Hours since cooked <input id="ov-hours" type="number" min="0" step="0.5" placeholder="auto"></label>
+      <label>Refrigerated?
+        <select id="ov-fridge"><option value="">auto</option><option value="yes">yes</option><option value="no">no</option></select>
+      </label>
+    </div>
+    <button id="run" class="primary">Ask the agents</button>
+    <p class="note">English or Hinglish both work. No login, no API key needed.</p>
+  </section>
+
+  <section id="results" class="card hidden" aria-live="polite">
+    <div id="verdict" class="verdict"></div>
+    <p id="summary" class="summary"></p>
+    <div id="byok-summary" class="byok-summary hidden"></div>
+    <h3>Why — safety check</h3>
+    <ul id="safety-reasons"></ul>
+    <h3>Matched receiver</h3>
+    <div id="match"></div>
+    <h3>Pickup plan</h3>
+    <ol id="timeline" class="timeline"></ol>
+    <h3>Packaging &amp; labelling checklist</h3>
+    <ul id="checklist"></ul>
+    <div id="transport-wrap"><h3>Transport tips</h3><ul id="transport"></ul></div>
+    <div id="message-wrap">
+      <h3>Message to send the receiver</h3>
+      <textarea id="message-draft" rows="4" readonly></textarea>
+      <button id="copy-message">Copy message</button>
+    </div>
+    <h3>Impact estimate</h3>
+    <p id="impact"></p>
+    <p id="disclaimer" class="note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="trace-h">
+    <h2 id="trace-h">Agent trace</h2>
+    <p class="note">Every invocation the browser runtime made, with inputs and outputs.
+    This is the published network executing — not a scripted animation.</p>
+    <ol id="trace" class="trace"><li>Run a request to see the trace.</li></ol>
+  </section>
+
+  <section class="card" aria-labelledby="network-h">
+    <h2 id="network-h">The published agent network</h2>
+    <p>This is not a chatbot bolted onto a page. The site publishes a data-only
+    agent network (<code>foodbridge-network.json</code>) in the Neuro SAN style, and
+    the browser runtime (<code>runtime.js</code>) validates and executes that graph.
+    A restaurant site, a wedding venue, or a food bank can load the same manifest
+    and call <code>food_bridge</code> from their own page.</p>
+    <ul class="agents">
+      <li><strong>food_bridge</strong> front agent — understands the request, delegates, composes the verdict</li>
+      <li><strong>donation_reader</strong> servings, items, diet, timing, city — English + Hinglish</li>
+      <li><strong>safety_checker</strong> conservative 2h/4h safety verdict with reasons</li>
+      <li><strong>receiver_matcher</strong> food banks, community fridges, shelters (sample directory)</li>
+      <li><strong>pickup_planner</strong> timeline, checklist, impact estimate, message draft</li>
+    </ul>
+    <ul>
+      <li>Public manifest + resolved network definition, CORS-enabled</li>
+      <li>Runtime validates the graph, bounds execution (max 8 invocations, depth 3, 15s)</li>
+      <li>Deterministic in-browser inference by default — works with no key</li>
+      <li>Optional BYOK: your key stays in your browser, sent only to your chosen router</li>
+      <li>Receiver directory on this demo is sample data, clearly labelled</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="peer-h">
+    <h2 id="peer-h">For other agents &amp; agent sites</h2>
+    <p>Load this site's network into your own browser runtime. Fetch the manifest,
+    resolve the network definition, validate it, and run the front agent —
+    exactly what the demo panel below does, live, against the published files.</p>
+    <p>Manifest <code>agent-manifest.json</code> · Network <code>foodbridge-network.json</code> · Peer URL <code>food_bridge_agent</code></p>
+    <h3>Call it as an agent</h3>
+    <label>Manifest URL to load (defaults to this site)
+      <input id="peer-url" type="url" value="./agent-manifest.json"></label>
+    <label>Query for the loaded network's front agent
+      <input id="peer-query" type="text" value="Bakery in New York: 60 bread rolls baked this morning, still packaged"></label>
+    <button id="peer-run" class="primary">Load network &amp; run</button>
+    <p class="note">The peer network runs locally in this browser tab. If you enter another
+    site's manifest, you will be asked to approve contacting that origin first,
+    and no key of yours is ever sent to the peer site.</p>
+    <pre id="peer-output" class="peer-output hidden"></pre>
+  </section>
+
+  <section class="card" aria-labelledby="byok-h">
+    <h2 id="byok-h">Bring your own key (optional)</h2>
+    <p>The demo works fully without a key. If you add an OpenAI-compatible
+    endpoint, model, and key, the front agent will use your router to compose
+    its final answer from the specialists' results. The key is stored only in
+    this browser's local storage and sent only to the endpoint you enter.</p>
+    <label>Endpoint base URL <input id="byok-endpoint" type="url" placeholder="https://api.otari.ai/api/v1"></label>
+    <label>Model <input id="byok-model" type="text" placeholder="model name"></label>
+    <label>API key <input id="byok-key" type="password" autocomplete="off" placeholder="sk-…"></label>
+    <button id="byok-save">Save in this browser</button>
+    <button id="byok-clear">Clear</button>
+    <p id="byok-status" class="note"></p>
+  </section>
+</main>
+
+<footer>
+  <p>FoodBridge Agent — open source (MIT). Safety guidance is conservative and
+  general; always follow your local food-safety rules. Receiver listings on
+  this demo are sample data.</p>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
